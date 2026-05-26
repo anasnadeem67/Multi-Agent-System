@@ -9,19 +9,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Models that don't support tool calling — use direct text mode
-NO_TOOL_MODELS = ["nvidia/", "google/gemma", "openchat", "cinematika",
-                  "toppy", "mythomax", "remm", "noromaid"]
-
 
 def get_llm_client() -> OpenAI:
     return OpenAI(
-        api_key=os.getenv("OPENROUTER_API_KEY"),
-        base_url=os.getenv("BASE_URL", "https://openrouter.ai/api/v1"),
+        api_key=os.getenv("GROQ_API_KEY"),
+        base_url=os.getenv("BASE_URL", "https://api.groq.com/openai/v1"),
     )
 
 def get_model() -> str:
-    return os.getenv("MODEL", "mistralai/mistral-7b-instruct:free")
+    return os.getenv("MODEL", "llama-3.3-70b-versatile")
 
 
 class BaseAgent(ABC):
@@ -53,10 +49,9 @@ class BaseAgent(ABC):
                 content = resp.choices[0].message.content
                 if content and content.strip():
                     return content.strip()
-                # Empty response — retry
                 if attempt == 0:
                     continue
-                return f"⚠️ {self.name}: Empty response from model. Try a different model in .env"
+                return f"⚠️ {self.name}: Empty response from model."
             except Exception as e:
                 err = str(e)
                 if attempt == 1:

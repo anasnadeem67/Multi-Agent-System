@@ -9,6 +9,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Streamlit Cloud secrets fallback
+try:
+    import streamlit as st
+    for key in ["GROQ_API_KEY", "BASE_URL", "MODEL"]:
+        if key not in os.environ and key in st.secrets:
+            os.environ[key] = st.secrets[key]
+except Exception:
+    pass
+
 
 def get_llm_client() -> OpenAI:
     return OpenAI(
